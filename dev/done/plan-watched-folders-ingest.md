@@ -72,3 +72,9 @@ Name a set of folders in the configuration. When a new PDF appears in one, archi
 - The full-text store was added to the trees a watched folder may not overlap.
 - The Zone B label on the Ingest start page links to Google Scholar; the title search is the button in the workbench, where there is a title to search for.
 - A change to `watch_dirs` needs a server restart. No route edits the list.
+
+## Follow-up (2.16.0a20, 2026-12-23)
+
+- The first live drop into `E:\toon` was listed correctly but no tab opened. The server runs as the Windows service `archivum` (from `~\.great-servers`), in session 0, which has no access to the desktop, so `webbrowser.open` does nothing there and reports no error. The plan's question "is the server always on DOOB" missed this: the machine was right and the session was wrong.
+- Alternatives offered: a per-user scheduled task that opens the page, triggered by the service with `schtasks /run`; or running the server in the desktop session. Steve chose neither: the count beside **Ingest** and the list are enough. `watch_open_browser` is set to false in the global config, and the code path stays for a server started from a terminal.
+- The Status counter was renamed from tabs opened to tabs requested.

@@ -130,7 +130,7 @@
                 {% set c = folder_watch.counters %}
                 <div class="mt-2 text-muted">
                     Since the server started, files noticed: {{ '{:,d}'.format(c.events) }}; checked: {{ '{:,d}'.format(c.processed) }};
-                    offered: {{ '{:,d}'.format(c.offered) }}; browser tabs opened: {{ '{:,d}'.format(c.tabs) }}.
+                    offered: {{ '{:,d}'.format(c.offered) }}; browser tabs requested: {{ '{:,d}'.format(c.tabs) }}.
                     Awaiting review: {{ folder_watch.pending }}. In the queue: {{ folder_watch.queued }} of {{ folder_watch.queue_limit }}.
                 </div>
                 {% if c.dropped %}

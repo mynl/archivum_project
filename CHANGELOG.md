@@ -5,6 +5,15 @@ Notable changes to Archivum. Versions follow `project.version` in `pyproject.tom
 This file starts at 2.3.0. For earlier history see the `Version-*` git tags and
 the session notes in `codex.md` and `GEMINI.md`.
 
+## 2.16.0a20 (2026-12-23)
+
+### Fixed
+
+- Status reports browser tabs requested, not opened: the server cannot tell
+  whether a tab appeared.
+- Help and the `watch_open_browser` description say that the setting has no
+  effect when the server runs as a Windows service.
+
 ## 2.16.0a19 (2026-12-23)
 
 ### Added

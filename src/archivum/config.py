@@ -92,7 +92,7 @@ class Configurator(BaseModel):
     watch_dirs: List[str] = Field(default_factory=list,
         description="Folders watched for new PDFs, each without its subfolders; a new one is offered on the Ingest page. Empty watches nothing.")
     watch_open_browser: bool = Field(False,
-        description="Open the Ingest page in the browser when a watched folder receives a new PDF. Only useful when the server runs on the machine in front of you.")
+        description="Open the Ingest page in the browser when a watched folder receives a new PDF. Only useful when the server runs in the desktop session of the machine in front of you; a Windows service has no access to the desktop.")
     owner_author_pattern: str = Field("",
         description="Regex matched against author for the Query page's Mine button (the library owner's own works). Empty disables Mine.")
 
