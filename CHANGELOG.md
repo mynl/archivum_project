@@ -5,6 +5,24 @@ Notable changes to Archivum. Versions follow `project.version` in `pyproject.tom
 This file starts at 2.3.0. For earlier history see the `Version-*` git tags and
 the session notes in `codex.md` and `GEMINI.md`.
 
+## 2.16.0a19 (2026-12-23)
+
+### Added
+
+- Watched folders. A PDF that arrives in a folder listed under `watch_dirs`
+  in the global config is listed at the top of the Ingest page, with a red
+  count beside **Ingest** in the top bar. **Review** opens the listed files in
+  the usual workbench; nothing is imported until **GO: Archive Document**.
+- **Dismiss** takes a file off the list for good. A file already in the
+  library, or offered before, is not listed. The file in the watched folder is
+  never moved or deleted.
+- The watcher sends nothing: Crossref and arXiv are asked only after Review.
+- `watch_open_browser: true` opens the Ingest page in a browser tab when a
+  file is listed, at most one tab a minute.
+- **Search Google Scholar** above the workbench's BibTeX editor opens a search
+  for the entry's title in a new tab, for pasting Scholar's BibTeX.
+- Status shows the watched folders and their counts.
+
 ## 2.16.0a18 (2026-11-18)
 
 ### Added

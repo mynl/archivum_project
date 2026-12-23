@@ -499,6 +499,16 @@ def serve(lib_name, port, address, open_browser, debug, prod):
         # Give the server a moment to start before opening browser
         Timer(1.5, lambda: webbrowser.open(url)).start()
 
+    # started here, never in create_app(): the tests build many apps and must watch nothing
+    from . import watch
+    try:
+        folder_watch = watch.start_for_library(lib, f"{url}/ingest")
+        if folder_watch:
+            for state in folder_watch.status()["folders"]:
+                click.echo(f"Watched folder {state['path']}: {state['problem'] or 'watching'}")
+    except Exception as e:
+        click.secho(f"Watched folders not started: {e}", fg="yellow")
+
     click.echo(f"Starting Archivum Web at {url} (binding to {address})")
     try:
         if prod:

@@ -96,6 +96,12 @@
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-2 px-3">
                 <span class="text-muted small fw-bold text-uppercase">BibTeX Editor</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary fw-bold ms-auto me-2"
+                        data-fallback="{{ filename.rsplit('.', 1)[0] }}"
+                        onclick="searchScholar(this.dataset.fallback)"
+                        title="Search Google Scholar for the title in the editor, in a new tab. Use Cite, then BibTeX, and paste the entry here.">
+                    <i class="bi bi-mortarboard me-1"></i> Search Google Scholar
+                </button>
                 <form hx-post="{{ url_for('main.ingest_preview') }}"
                       hx-target="#import-preview"
                       hx-include="#workbench-bibtex"
@@ -142,6 +148,16 @@
 </div>
 
 <script>
+    // Sent by the browser on this click only; the server never contacts Google Scholar.
+    function searchScholar(fallback) {
+        const bib = document.getElementById('workbench-bibtex').value;
+        // \b keeps booktitle out; the title ends at the brace or quote that closes the field
+        const m = bib.match(/\btitle\s*=\s*[{"]+([\s\S]*?)[}"]+\s*(,|\n|$)/i);
+        const title = m ? m[1].replace(/[{}]/g, '').replace(/\s+/g, ' ').trim() : '';
+        const q = title || (fallback || '').replace(/[_-]+/g, ' ');
+        window.open('https://scholar.google.com/scholar?q=' + encodeURIComponent(q), '_blank', 'noopener');
+    }
+
     function mergeCandidate(data) {
         const editor = document.getElementById('workbench-bibtex');
         let bib = editor.value;

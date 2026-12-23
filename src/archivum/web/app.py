@@ -43,8 +43,11 @@ def create_app():
     @app.context_processor
     def inject_lib():
         from flask import g
+        from .. import watch
         return dict(
             lib=LibraryContext.get(),
+            # an in-memory list, empty unless `serve` started a folder watch
+            watched_pending=watch.pending(),
             is_admin=getattr(g, 'is_admin', False),
             frontend_versions=FRONTEND_VERSIONS,
         )

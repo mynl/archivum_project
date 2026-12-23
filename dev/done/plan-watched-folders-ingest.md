@@ -1,6 +1,6 @@
 # Plan: watched folders that feed the Ingest page
 
-Draft for review. On approval it becomes `dev/plan-watched-folders-ingest.md`; nothing is changed until then.
+Approved by Steve on 2026-12-23 and executed the same day; execution notes are at the foot.
 
 ## Goal
 
@@ -61,3 +61,14 @@ Name a set of folders in the configuration. When a new PDF appears in one, archi
 
 - The server cannot tell whether an Ingest tab is already open, so with `watch_open_browser` on, each arrival (at most one per 60 seconds) opens a new tab. An Ingest tab already open shows the banner on its next load. Avoiding the extra tab needs the page to poll, which this plan leaves out.
 - If `E:\toon` is missing at startup (drive not mounted), the watcher logs it, shows it on Status, and does not start; the server runs normally.
+
+## Execution notes (2.16.0a19, 2026-12-23)
+
+- The watch is started by `archivum serve`, not by `create_app()` as [watcher] above has it. The tests build an app per test, and an app that started a watch would observe the real folder from the test suite.
+- State is one file, `~\.archivum\watch\state.json`: the pending list, the folders with the time each was first watched, and the ledger. The ledger is keyed twice. By path, size and modification time, so a file already decided costs one `stat` at startup and no hash; and by hash, so a dismissed or reviewed file is recognized under a new name.
+- Review settles every listed file as `reviewed` once it is staged. A file then skipped or cancelled in the workbench is not listed again; it can still be ingested by pasting its path. Keeping it listed until imported would need the batch to report back to the watch, which was not worth the coupling.
+- A file that does not stop growing within 120 seconds, or that arrives at a full queue, is not recorded anywhere, so the scan at the next start offers it.
+- The hasher caches by path in memory. The watch clears the entry before hashing, because a watched path can be reused for a different file.
+- The full-text store was added to the trees a watched folder may not overlap.
+- The Zone B label on the Ingest start page links to Google Scholar; the title search is the button in the workbench, where there is a title to search for.
+- A change to `watch_dirs` needs a server restart. No route edits the list.

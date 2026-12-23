@@ -83,7 +83,7 @@
                         {% if is_admin %}
                         <li class="nav-item">
                             <a href="{{ url_for('main.ingest_page') }}"
-                               class="nav-link py-1 px-3 {{ 'active shadow-sm' if request.endpoint == 'main.ingest_page' else 'text-dark fw-medium' }}">Ingest</a>
+                               class="nav-link py-1 px-3 {{ 'active shadow-sm' if request.endpoint == 'main.ingest_page' else 'text-dark fw-medium' }}">Ingest{% if watched_pending %} <span class="badge rounded-pill bg-danger" title="New files in watched folders">{{ watched_pending|length }}</span>{% endif %}</a>
                         </li>
                         {% endif %}
                         <li class="nav-item">

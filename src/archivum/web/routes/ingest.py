@@ -17,7 +17,7 @@ from ..services.ingest_batch import (
     start_prefetch,
 )
 
-from ... import egress
+from ... import egress, watch
 from ...doi_audit import ingest_check
 
 # suffixes the browser can render inline in the workbench iframe
@@ -297,6 +297,44 @@ def _doi_result(lib, tag, check):
 def ingest_page():
     lib = LibraryContext.get()
     return render_template('ingest.html', lib=lib, attach_to=_attach_target(lib, request.args.get('attach_to', '')))
+
+
+@bp.route('/ingest/watched/review', methods=['POST'])
+@admin_required
+def ingest_watched_review():
+    """Stage every pending watched file as one ordinary batch and open the workbench."""
+    lib = LibraryContext.get()
+    if lib.is_empty:
+        abort(400, "No library open")
+    folder_watch = watch.current()
+    entries = folder_watch.pending() if folder_watch else []
+    if not entries:
+        return render_template('_ingest_start.html', lib=lib, watched_pending=[])
+
+    try:
+        state = create_batch(paths=[e["path"] for e in entries])
+    except BatchError:
+        # every file has been removed from its folder since it was listed
+        folder_watch.settle([e["hash"] for e in entries], "removed")
+        return render_template('_ingest_start.html', lib=lib, watched_pending=[])
+    # Off the list once staged: from here each file is decided in the workbench,
+    # and a skipped or cancelled one is not offered again.
+    folder_watch.settle([e["hash"] for e in entries], "reviewed")
+
+    if len(state["items"]) > 1:
+        start_prefetch(state["batch_id"], _prepare)
+    return _render_workbench(lib, state, 0)
+
+
+@bp.route('/ingest/watched/dismiss', methods=['POST'])
+@admin_required
+def ingest_watched_dismiss():
+    """Take one watched file off the list for good; the file itself is left alone."""
+    lib = LibraryContext.get()
+    folder_watch = watch.current()
+    if folder_watch:
+        folder_watch.settle([request.form.get('hash', '')], "dismissed")
+    return render_template('_ingest_start.html', lib=lib, watched_pending=watch.pending())
 
 
 def _attach_target(lib, tag):

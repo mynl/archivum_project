@@ -34,7 +34,10 @@ def status():
         "needs_reload": info['needs_reload'],
         "watcher_active": info['watcher_active']
     }
-    return render_template('status.html', status=status_info)
+    from ... import watch
+    folder_watch = watch.current()
+    return render_template('status.html', status=status_info,
+                           folder_watch=folder_watch.status() if folder_watch else None)
 
 
 @bp.route('/about')

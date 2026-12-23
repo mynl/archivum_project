@@ -167,7 +167,7 @@ def sweep_stale(max_age: float = STALE_BATCH_SECONDS) -> int:
     return removed
 
 
-def create_batch(uploads=None, url_path: str = "", downloader=None) -> dict:
+def create_batch(uploads=None, url_path: str = "", downloader=None, paths=None) -> dict:
     """
     Stage every requested document and return the manifest.
 
@@ -175,6 +175,7 @@ def create_batch(uploads=None, url_path: str = "", downloader=None) -> dict:
     ``url_path`` a single file, a directory (globbed NON-recursively), or a URL.
     ``downloader`` callable(url, dest_dir) -> filename, used for http(s) input
                  so this module stays free of network concerns.
+    ``paths``    local files, each staged as given: the watched-folder review.
     """
     sweep_stale()
 
@@ -208,6 +209,14 @@ def create_batch(uploads=None, url_path: str = "", downloader=None) -> dict:
         dest_dir.mkdir(parents=True, exist_ok=True)
         uploaded.save(dest_dir / name)
         add(name, "upload", uploaded.filename)
+
+    for source in paths or []:
+        source = Path(source)
+        if not source.is_file():
+            continue  # removed since it was listed
+        name = _safe_name(source.name)
+        _stage_file(source, root / f"{len(items):02d}", name)
+        add(name, "watched", str(source))
 
     url_path = (url_path or "").strip()
     if url_path:

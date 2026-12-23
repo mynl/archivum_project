@@ -112,6 +112,39 @@
     </div>
 </div>
 
+<div class="row mt-4">
+    <div class="col-12">
+        <h5 class="text-muted small fw-bold text-uppercase mb-3">Watched Folders</h5>
+        <div class="card shadow-sm border-0">
+            <div class="card-body py-3 px-4 small">
+                {% if not folder_watch %}
+                <span class="text-muted">None. Set <code>watch_dirs</code> in the global config and restart the server.</span>
+                {% else %}
+                {% for f in folder_watch.folders %}
+                <div>
+                    <code>{{ f.path }}</code>
+                    {% if f.problem %}<span class="badge bg-danger ms-2">Not watched: {{ f.problem }}</span>
+                    {% else %}<span class="badge bg-info text-dark ms-2">Watching</span>{% endif %}
+                </div>
+                {% endfor %}
+                {% set c = folder_watch.counters %}
+                <div class="mt-2 text-muted">
+                    Since the server started, files noticed: {{ '{:,d}'.format(c.events) }}; checked: {{ '{:,d}'.format(c.processed) }};
+                    offered: {{ '{:,d}'.format(c.offered) }}; browser tabs opened: {{ '{:,d}'.format(c.tabs) }}.
+                    Awaiting review: {{ folder_watch.pending }}. In the queue: {{ folder_watch.queued }} of {{ folder_watch.queue_limit }}.
+                </div>
+                {% if c.dropped %}
+                <div class="alert alert-danger py-2 px-3 mt-2 mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ '{:,d}'.format(c.dropped) }} files arrived while the queue was full and were not checked.
+                    They are picked up when the server next starts.
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row mt-5">
     <div class="col-12">
         <h5 class="text-muted small fw-bold text-uppercase mb-3">Configuration JSON</h5>
