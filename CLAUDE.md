@@ -68,7 +68,7 @@ uv run --extra test python -m playwright install chromium    # one-time, browser
 ```
 
 Idle check, required by the dev-tree rules before handing over a change that touches background
-work (the library watcher, the DOI audit runner, the Audit page's status poll, startup warmups):
+work (the library watcher, the watched-folder watch, the DOI audit runner, the Audit page's status poll, startup warmups):
 
 ```powershell
 .\scripts\Measure-ArchivumIdle.ps1            # serve --prod on port 9199, a minute alone, CPU and processes
@@ -125,6 +125,7 @@ Three Feather DataFrames per library, plus one BibTeX file kept in sync:
 | `configurations/` | packaged YAML for logging and querexfuzz DataFrame configs, shipped via `setuptools.package-data` |
 | `egress.py` | the one outbound HTTP point for public reference data: host allow-list (OpenAlex, Crossref, doi.org, arXiv, Semantic Scholar), per-host pacing, backoff. `crossref.py` and the DOI audit go through it; `requests` is used nowhere else except Ingest's download of a typed URL. A test enforces both. |
 | `doi_audit/` | the Audit page's engine: DOI rules and the match score (`doi.py`), review rows (`proposals.py`), changeset files (`changesets.py`), the JSONL journal (`journal.py`), the sources (`sources.py`), and the runner (`runner.py`: one run per library by `run.lock`, started only by a person, writing only inside `doi-audit/`), and Ingest's DOI check (`ingest_check.py`: one to three requests when a person commits an entry with a DOI, each tried once). Stores everything in `<library>/doi-audit/`; the only write to `ref.feather` is `Library.apply_field_changes`. |
+| `watch.py` | watched folders (`watch_dirs` in the global config): one `FolderWatch`, started by `serve` and never by `create_app()`, hashes each new PDF and keeps the list the Ingest page shows. Local work only; nothing is sent until a person presses Review. State is `~\.archivum\watch\state.json`. Its docstring has the background-cost line. |
 | `quarto.py`, `rg_tools.py`, `definitive_loader.py`, `gui.py` | Quarto/QMD parsing, ripgrep wrappers, full-store loader, Tkinter metadata editor |
 
 ### The web app
